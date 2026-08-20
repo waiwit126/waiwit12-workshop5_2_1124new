@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart'; // สำหรับ PointerDeviceKind
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lab5_ex4/models/restaurant.dart';
@@ -163,43 +164,58 @@ class _AddRestaurantScreenState extends State<AddRestaurantScreen> {
               ),
               const SizedBox(height: 14),
 
-              // แถบเลือกรูป (เลื่อนซ้าย-ขวา)
+              // แถบเลือกรูป (รองรับคอม / เว็บ)
               _FieldLabel('เลือกรูปตัวละคร'),
               SizedBox(
-                height: 96,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: bangDreamImages.length,
-                  itemBuilder: (context, index) {
-                    final path = bangDreamImages[index];
-                    final selected = path == _imagePath; // รูปนี้ถูกเลือกอยู่ไหม
-                    return GestureDetector(
-                      onTap: () => setState(() => _imagePath = path), // แตะแล้วเปลี่ยนรูป
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: selected
-                                ? const Color(0xFFB388FF) // ขอบม่วงตอนเลือก
-                                : Colors.transparent,
-                            width: 3,
+                height: 110,
+                child: ScrollConfiguration(
+                  // ให้ลากด้วยเมาส์ + แทร็กแพด ได้
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    dragDevices: {
+                      PointerDeviceKind.touch,
+                      PointerDeviceKind.mouse,
+                      PointerDeviceKind.trackpad,
+                    },
+                  ),
+                  child: Scrollbar(
+                    thumbVisibility: true, // โชว์แถบเลื่อนตลอดบนคอม
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      primary: false, // ไม่แย่ง scroll กับหน้าแนวตั้ง
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: bangDreamImages.length,
+                      itemBuilder: (context, index) {
+                        final path = bangDreamImages[index];
+                        final selected = path == _imagePath; // รูปนี้ถูกเลือกอยู่ไหม
+                        return GestureDetector(
+                          onTap: () => setState(() => _imagePath = path), // แตะแล้วเปลี่ยนรูป
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: selected
+                                    ? const Color(0xFFB388FF) // ขอบม่วงตอนเลือก
+                                    : Colors.transparent,
+                                width: 3,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(7),
+                              child: Image.asset(
+                                path,
+                                width: 76,
+                                height: 76,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    const SizedBox(width: 76, height: 76),
+                              ),
+                            ),
                           ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(7),
-                          child: Image.asset(
-                            path,
-                            width: 76,
-                            height: 76,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const SizedBox(width: 76, height: 76),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 28),
